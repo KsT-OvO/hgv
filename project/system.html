@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HG-V System Diagram</title><meta name="robots" content="noindex">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #bf4520;   /* burnt-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .tabs { display: flex; gap: 1.5rem; margin-bottom: 1.25rem; }
+    .tabs a { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); text-decoration: none; padding-bottom: 0.25rem; border-bottom: 1px solid transparent; }
+    .tabs a:hover, .tabs a:focus-visible { color: var(--color-accent); border-bottom-color: var(--color-accent); }
+    section + section { margin-top: 4rem; }
+    table.map { width: 100%; border-collapse: collapse; font-size: 0.82rem; background: #fff; border: 1px solid rgba(45,49,66,0.30); }
+    table.map th { font-family: var(--font-mono); font-size: 0.62rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--color-ink); background: var(--color-paper); }
+    table.map td { padding: 0.65rem 0.75rem; vertical-align: top; border-bottom: 1px solid rgba(45,49,66,0.14); line-height: 1.45; }
+    table.map td:first-child { font-weight: 600; white-space: nowrap; }
+    table.map td small.zh { display: block; margin-top: 0.2rem; }
+    table.map td:first-child small:not(.zh) { display: block; font-family: var(--font-mono); font-weight: 400; font-size: 0.66rem; color: var(--color-muted); }
+    table.map tr.core td:first-child { color: var(--color-accent); }
+    table.map tr.core { background: rgba(191,69,32,0.05); }
+    table.map code { font-family: var(--font-mono); font-size: 0.74rem; color: var(--color-ink); }
+    table.map .tag { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.05rem 0.35rem; border: 1px solid rgba(45,49,66,0.30); border-radius: 2px; color: var(--color-muted); white-space: nowrap; }
+    table.map .tag.todo { border-color: var(--color-accent); color: var(--color-accent); }
+    .map-wrap { overflow-x: auto; } .map-wrap table { min-width: 980px; }
+    .note { font-family: var(--font-serif); font-style: italic; font-size: 1rem; color: var(--color-muted); margin-top: 1rem; max-width: 70ch; }
+    .tabs { position: sticky; top: 0; z-index: 10; background: var(--color-paper); padding: 0.6rem 0; border-bottom: 1px solid rgba(45,49,66,0.14); }
+    section { scroll-margin-top: 3.5rem; }
+    html { scroll-behavior: smooth; }
+    .zh { display: block; font-weight: 400; font-size: 0.86em; color: var(--color-muted); letter-spacing: 0; text-transform: none; font-family: 'Noto Sans SC', 'Microsoft YaHei', var(--font-sans); line-height: 1.3; }
+    .zh-i { font-weight: 400; font-size: 0.9em; margin-left: 0.4em; letter-spacing: 0; text-transform: none; font-family: 'Noto Sans SC', 'Microsoft YaHei', var(--font-sans); }
+    .zh-sub { font-family: 'Noto Sans SC', 'Microsoft YaHei', var(--font-sans); font-size: 0.95rem; color: var(--color-muted); margin: -1rem 0 1.25rem; }
+    .zh-note { font-family: 'Noto Sans SC', 'Microsoft YaHei', var(--font-sans); font-size: 0.85rem; color: var(--color-muted); line-height: 1.7; margin-top: 0.75rem; max-width: 90ch; }
+    ol.zh-list { padding-left: 1.4rem; }
+    .fab { position: fixed; right: 1rem; bottom: 1rem; z-index: 30; font: 500 0.7rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; padding: 0.6rem 0.9rem; border: 1px solid var(--color-ink); background: #fff; color: var(--color-ink); border-radius: 3px; }
+    .fab:hover { border-color: var(--color-accent); color: var(--color-accent); }
+    @media print { .fab { display: none; } }
+    @media print { section + section { break-before: page; margin-top: 0; } .tabs { display: none; } }
+    .frame { max-width: 1280px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 1200px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+<style>.tabs{flex-wrap:wrap}</style></head>
+<body>
+  <div class="frame">
+    <nav class="tabs" aria-label="Pages"><a href="system.html">1 · System<span class="zh-i">系统</span></a><a href="index.html">2 · Test data<span class="zh-i">测试数据</span></a><a href="poster.html">3 · Poster<span class="zh-i">海报</span></a></nav>
+    <section id="system">
+    <p class="eyebrow">Architecture · Diagram Design</p>
+    <h1>HG-V vacuum add-on: control and air path</h1>
+    <p class="zh-sub">HG-V 真空模块：控制与气路</p>
+
+    <div class="diagram-container">
+<svg viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hgv-system-title hgv-system-desc">
+<title id="hgv-system-title">HG-V vacuum add-on: control and air path</title>
+<desc id="hgv-system-desc">The compressor outside the enclosure box feeds the regulator and solenoid valve 1 inside it; valve 1 supplies the cylinder and valve 2; the cylinder pushes the suction cup out and valve 2 feeds the vacuum ejector, whose output makes the vacuum at the suction cup. The mode switch in the box signals the TM5 control box, which drives both valves and the gripper through I/O.</desc>
+<defs>
+<marker id="arrow-sys" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<rect x="176" y="40" width="620" height="310" rx="8" fill="none" stroke="rgba(45,49,66,0.28)" stroke-width="1"/>
+<text x="192" y="62" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">ENCLOSURE BOX</text>
+<rect x="824" y="40" width="366" height="310" rx="8" fill="none" stroke="rgba(45,49,66,0.28)" stroke-width="1"/>
+<text x="840" y="62" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">END EFFECTOR</text>
+<path d="M144,122 H196" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-sys)"/>
+<path d="M316,122 H370" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-sys)"/>
+<path d="M490,108 H890" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-sys)"/>
+<path d="M490,136 H548 Q556,136 556,144 V250" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-sys)"/>
+<path d="M610,282 H656" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-sys)"/>
+<path d="M950,154 V250" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-sys)"/>
+<path d="M776,282 H890" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-sys)"/>
+<path d="M260,314 V418" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-sys)"/>
+<path d="M430,418 V154" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-sys)"/>
+<path d="M556,418 V314" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-sys)"/>
+<path d="M640,450 H1102 Q1110,450 1110,442 V314" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow-sys)"/>
+<rect x="622.0" y="262" width="28" height="12" rx="2" fill="#f5f5f5"/>
+<text x="636" y="271" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">AIR</text>
+<rect x="828.0" y="262" width="48" height="12" rx="2" fill="#f5f5f5"/>
+<text x="852" y="271" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">VACUUM</text>
+<rect x="959.0" y="196" width="62" height="12" rx="2" fill="#f5f5f5"/>
+<text x="990" y="205" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PUSHES OUT</text>
+<rect x="268.0" y="362" width="28" height="12" rx="2" fill="#f5f5f5"/>
+<text x="282" y="371" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DI5</text>
+<rect x="438.0" y="368" width="40" height="12" rx="2" fill="#f5f5f5"/>
+<text x="458" y="377" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DO 5</text>
+<rect x="564.0" y="368" width="40" height="12" rx="2" fill="#f5f5f5"/>
+<text x="584" y="377" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DO 6</text>
+<rect x="886.0" y="430" width="28" height="12" rx="2" fill="#f5f5f5"/>
+<text x="900" y="439" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">I/O</text>
+<rect x="24" y="90" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="24" y="90" width="120" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="32" y="96" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="46.0" y="105" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">AIR</text>
+<g transform="translate(114,94)" fill="none" stroke="#4f5d75" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"><rect x="2" y="9" width="18" height="8" rx="4"/><rect x="7" y="4" width="8" height="5"/><path d="M5,17 V20 M17,17 V20"/></g>
+<text x="84.0" y="128" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Air Compressor</text>
+<text x="84.0" y="144" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">compresses air</text>
+<rect x="196" y="90" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="196" y="90" width="120" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="204" y="96" width="28" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="218.0" y="105" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">REG</text>
+<g transform="translate(286,94)" fill="none" stroke="#4f5d75" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"><circle cx="11" cy="11" r="8"/><path d="M11,11 L16,7 M11,3 V5 M3,11 H5 M19,11 H17"/></g>
+<text x="256.0" y="128" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Air Regulator</text>
+<text x="256.0" y="144" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">pressure control</text>
+<rect x="370" y="90" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="370" y="90" width="120" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="378" y="96" width="28" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="392.0" y="105" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SV1</text>
+<g transform="translate(460,94)" fill="none" stroke="#4f5d75" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"><rect x="6" y="9" width="10" height="8" rx="1"/><rect x="7" y="3" width="8" height="6"/><path d="M1,13 H6 M16,13 H21"/></g>
+<text x="430.0" y="128" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Solenoid Valve 1</text>
+<text x="430.0" y="144" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">DO 5 · outlet splits</text>
+<rect x="200" y="250" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="200" y="250" width="120" height="64" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<rect x="208" y="256" width="28" height="12" rx="2" fill="transparent" stroke="#bf4520" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="222.0" y="265" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DI5</text>
+<g transform="translate(290,254)" fill="none" stroke="#4f5d75" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"><rect x="2" y="6" width="18" height="10" rx="5"/><circle cx="15" cy="11" r="3"/></g>
+<text x="260.0" y="288" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Mode Switch</text>
+<text x="260.0" y="304" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0 gripper · 1 vacuum</text>
+<rect x="490" y="250" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="490" y="250" width="120" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="498" y="256" width="28" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="512.0" y="265" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SV2</text>
+<g transform="translate(580,254)" fill="none" stroke="#4f5d75" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"><rect x="6" y="9" width="10" height="8" rx="1"/><rect x="7" y="3" width="8" height="6"/><path d="M1,13 H6 M16,13 H21"/></g>
+<text x="550.0" y="288" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Solenoid Valve 2</text>
+<text x="550.0" y="304" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">DO 6 · gates ejector</text>
+<rect x="656" y="250" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="656" y="250" width="120" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="664" y="256" width="40" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="684.0" y="265" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EJECT</text>
+<g transform="translate(746,254)" fill="none" stroke="#4f5d75" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"><path d="M1,7 H8 L11,10 H13 L16,7 H21 M1,15 H8 L11,12 H13 L16,15 H21"/></g>
+<text x="716.0" y="288" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Vacuum Ejector</text>
+<text x="716.0" y="304" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">vacuum generator</text>
+<rect x="890" y="90" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="890" y="90" width="120" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="898" y="96" width="28" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="912.0" y="105" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CYL</text>
+<g transform="translate(980,94)" fill="none" stroke="#4f5d75" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"><rect x="2" y="7" width="12" height="8" rx="1"/><path d="M14,11 H20 M20,8 V14"/></g>
+<text x="950.0" y="128" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Cylinder</text>
+<text x="950.0" y="144" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">pushes cup out</text>
+<rect x="890" y="250" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="890" y="250" width="120" height="64" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<rect x="898" y="256" width="28" height="12" rx="2" fill="transparent" stroke="#bf4520" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="912.0" y="265" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CUP</text>
+<g transform="translate(980,254)" fill="none" stroke="#4f5d75" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"><path d="M3,10 Q11,0 19,10 Z M11,10 V20"/></g>
+<text x="950.0" y="288" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Suction Cup</text>
+<text x="950.0" y="304" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">vacuum</text>
+<rect x="1050" y="250" width="120" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="1050" y="250" width="120" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="1058" y="256" width="34" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="1075.0" y="265" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">GRIP</text>
+<g transform="translate(1140,254)" fill="none" stroke="#4f5d75" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"><path d="M4,3 H18 M4,3 V13 L9,19 M18,3 V13 L13,19"/></g>
+<text x="1110.0" y="288" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Gripper</text>
+<text x="1110.0" y="304" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">existing, I/O driven</text>
+<rect x="200" y="418" width="440" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="200" y="418" width="440" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+<rect x="208" y="424" width="28" height="12" rx="2" fill="transparent" stroke="#5a6580" stroke-opacity="0.45" stroke-width="0.8"/>
+<text x="222.0" y="433" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">I/O</text>
+<g transform="translate(610,422)" fill="none" stroke="#4f5d75" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"><rect x="2" y="4" width="18" height="14" rx="1"/><path d="M6,9 H16 M6,13 H12"/></g>
+<text x="420.0" y="456" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">TM5 Control Box</text>
+<text x="420.0" y="472" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TMflow · I/O</text>
+<text x="40" y="528" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">DI5 = 0 gripper mode, as before · DI5 = 1 vacuum mode: SV1 opens, cylinder pushes the cup out, then SV2 feeds the ejector.</text>
+<text x="40" y="550" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">SV2 is fed from SV1’s outlet, so vacuum can only run while the cylinder is supplied.</text>
+<line x1="30" y1="580" x2="1170" y2="580" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="600" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="130" y1="597" x2="166" y2="597" stroke="#4f5d75" stroke-width="1.2"/><text x="174" y="600" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">SIGNAL / AIR FLOW</text>
+<line x1="299" y1="597" x2="335" y2="597" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/><text x="343" y="600" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">MECHANICAL PUSH</text>
+<rect x="468" y="592" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520"/><text x="502" y="600" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">ADDED BY THIS PROJECT</text>
+</svg>
+    </div>
+    <p class="zh-note">中文说明：空压机 → 调压阀 → 电磁阀 1（DO 5）→ 出口分两路：一路到气缸（把吸盘推出），一路到电磁阀 2（DO 6）→ 真空发生器 → 吸盘产生真空。模式开关接 DI 5（0 = 夹爪，1 = 真空），TM5 控制箱通过 I/O 控制两个电磁阀和夹爪。电磁阀 2 接在电磁阀 1 的出口，所以只有气缸有气时真空才能工作。橙色方块是本项目新增的部分。</p>
+    
+    </section>
+
+    <!--flow-start--><section id="flow" class="flow-wrap"><style>.flow-wrap img{max-width:100%;height:auto;border:1px solid rgba(45,49,66,.14);margin:.5rem 0 1rem}.fnotes{display:flex;flex-wrap:wrap;gap:2rem;font-size:.9rem;margin:-.4rem 0 1.2rem}.fnotes div{border-left:3px solid rgba(45,49,66,.25);padding-left:.8rem}.sub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}.sub-grid svg{display:block;margin:0 auto;width:auto;min-width:0;max-width:100%;height:auto}.sub-grid section{border:1px solid rgba(45,49,66,.14);padding:.6rem 1rem}.sub-grid section+section{margin-top:0}.sub-grid h2{font-size:1.05rem;margin:0 0 .4rem}.sub-grid h2 small{font-weight:normal;color:#4f5d75}.sub-grid p{font-size:.85rem;margin:.4rem 0 0}.sub-grid .warn{color:#a40}.sub-grid .b{fill:#fff;stroke:#000;stroke-width:1.5}.sub-grid .b2{fill:#fff;stroke:#000;stroke-width:1}.sub-grid .t{font-size:15px}.sub-grid .tag{font-size:10px;fill:#444;font-style:italic}.sub-grid .a{stroke:#000;stroke-width:1.4;fill:none}.sub-grid .d{stroke-dasharray:5 3}</style><p class="eyebrow">Reference · TMflow programs</p><h1>TMflow flow charts</h1><p class="zh-sub">TMflow 流程图</p><h2>V1 main flow 主流程</h2><img src="V1_flow.png" alt="V1 flow"><div class="fnotes"><div><b>Mode 模式</b><br>DI_5 = 0: gripper 夹爪<br>DI_5 = 1: vacuum 真空<br>Read once per cycle, at the If. 每周期在 If 读一次。</div><div><b>Timing 用时</b><br>V_Down: Vac_On 2 s + S_on 2 s = 4 s<br>V_Up: S_Off 1 s + Vac_Off 1 s = 2 s<br>G_Close / G_Open: 200 ms + WaitForInPos<br>One A to B cycle ≈ 33 s 一次约 33 s</div></div><h2>V2 main flow 主流程</h2><img src="V2_flow.png" alt="V2 flow"><div class="fnotes"><div><b>Mode 模式</b><br>Same as V1: DI_5 picks gripper or vacuum. 与 V1 相同:DI_5 选夹爪或真空。</div><div><b>Return trip 回程</b><br>B → A starts at PRelease (part is at B), ends at A. A → B ends with Home; B → A has PRelease twice. Each B → A returns to the A → B ReadyState of the same mode (gripper to the gripper, vacuum to the vacuum).<br>从 B 的 PRelease 开始,回到 A。A → B 以 Home 结束;B → A 有两个 PRelease。每个 B → A 回到同一模式 A → B 的 ReadyState(夹爪回夹爪,真空回真空)。</div></div><h2>V3 main flow 主流程</h2><img src="V3_flow.png" alt="V3 flow"><div class="fnotes"><div><b>Mode 模式</b><br>No selector. The program alternates: gripper A to B, gripper B to A, vacuum A to B, vacuum B to A, then repeats.<br>无选择开关,依次循环。</div><div><b>Switching 切换</b><br>Gripper A to B has Home before its last G_Reset; vacuum A to B ends with Home; the two B to A legs end with G_Reset and V_Up. The last V_Up joins the wire from Pause to the gripper ReadyState (a dot marks the join).<br>夹爪 A→B 在最后的 G_Reset 之前有 Home;真空 A→B 以 Home 结束;两个 B→A 分别以 G_Reset 和 V_Up 结束。最后的 V_Up 接回 Pause 到夹爪 ReadyState 的线(圆点标出接点)。</div></div><h2>Subblocks 子流程</h2><div class="sub-grid"><section><h2>V_Up <small>真空 上升/释放</small></h2><svg viewBox="0 0 300 344" width="300" height="344" xmlns="http://www.w3.org/2000/svg"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><rect x="40" y="20" width="230" height="40" rx="20" class="b"/><text x="155.0" y="45.0" text-anchor="middle" class="t">Start</text><rect x="40" y="86" width="230" height="40" class="b"/><text x="264" y="120" class="tag" text-anchor="end">I/O</text><text x="155.0" y="111.0" text-anchor="middle" class="t">S_Off</text><line x1="155.0" y1="60" x2="155.0" y2="85" class="a" marker-end="url(#m)"/><rect x="40" y="152" width="230" height="40" class="b"/><text x="264" y="186" class="tag" text-anchor="end">Wait</text><text x="155.0" y="177.0" text-anchor="middle" class="t">WaitFor1s</text><line x1="155.0" y1="126" x2="155.0" y2="151" class="a" marker-end="url(#m)"/><rect x="40" y="218" width="230" height="40" class="b"/><text x="264" y="252" class="tag" text-anchor="end">I/O</text><text x="155.0" y="243.0" text-anchor="middle" class="t">Vac_Off</text><line x1="155.0" y1="192" x2="155.0" y2="217" class="a" marker-end="url(#m)"/><rect x="40" y="284" width="230" height="40" class="b"/><text x="264" y="318" class="tag" text-anchor="end">Wait</text><text x="155.0" y="309.0" text-anchor="middle" class="t">WaitFor1s</text><line x1="155.0" y1="258" x2="155.0" y2="283" class="a" marker-end="url(#m)"/></svg><p>Vacuum release: solenoid off, wait, vacuum off, wait. 先关电磁阀 S,再关真空 Vac。</p></section><section><h2>V_Down <small>真空 下降/吸取</small></h2><svg viewBox="0 0 300 344" width="300" height="344" xmlns="http://www.w3.org/2000/svg"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><rect x="40" y="20" width="230" height="40" rx="20" class="b"/><text x="155.0" y="45.0" text-anchor="middle" class="t">Start</text><rect x="40" y="86" width="230" height="40" class="b"/><text x="264" y="120" class="tag" text-anchor="end">I/O</text><text x="155.0" y="111.0" text-anchor="middle" class="t">Vac_On</text><line x1="155.0" y1="60" x2="155.0" y2="85" class="a" marker-end="url(#m)"/><rect x="40" y="152" width="230" height="40" class="b"/><text x="264" y="186" class="tag" text-anchor="end">Wait</text><text x="155.0" y="177.0" text-anchor="middle" class="t">WaitFor2s</text><line x1="155.0" y1="126" x2="155.0" y2="151" class="a" marker-end="url(#m)"/><rect x="40" y="218" width="230" height="40" class="b"/><text x="264" y="252" class="tag" text-anchor="end">I/O</text><text x="155.0" y="243.0" text-anchor="middle" class="t">S_on</text><line x1="155.0" y1="192" x2="155.0" y2="217" class="a" marker-end="url(#m)"/><rect x="40" y="284" width="230" height="40" class="b"/><text x="264" y="318" class="tag" text-anchor="end">Wait</text><text x="155.0" y="309.0" text-anchor="middle" class="t">WaitFor2s</text><line x1="155.0" y1="258" x2="155.0" y2="283" class="a" marker-end="url(#m)"/></svg><p>Vacuum pick: vacuum on, wait, solenoid on, wait. 先开真空 Vac,再开电磁阀 S。</p></section><section><h2>G_Reset <small>夹爪 复位</small></h2><svg viewBox="0 0 300 344" width="300" height="344" xmlns="http://www.w3.org/2000/svg"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><rect x="40" y="20" width="230" height="40" rx="20" class="b"/><text x="155.0" y="45.0" text-anchor="middle" class="t">Start</text><rect x="40" y="86" width="230" height="40" class="b"/><text x="264" y="120" class="tag" text-anchor="end">I/O</text><text x="155.0" y="111.0" text-anchor="middle" class="t">Reset_On</text><line x1="155.0" y1="60" x2="155.0" y2="85" class="a" marker-end="url(#m)"/><rect x="40" y="152" width="230" height="40" class="b"/><text x="264" y="186" class="tag" text-anchor="end">Wait</text><text x="155.0" y="177.0" text-anchor="middle" class="t">WaitForAlarm Off</text><line x1="155.0" y1="126" x2="155.0" y2="151" class="a" marker-end="url(#m)"/><rect x="40" y="218" width="230" height="40" class="b"/><text x="264" y="252" class="tag" text-anchor="end">I/O</text><text x="155.0" y="243.0" text-anchor="middle" class="t">Reset_Off</text><line x1="155.0" y1="192" x2="155.0" y2="217" class="a" marker-end="url(#m)"/><rect x="40" y="284" width="230" height="40" class="b"/><text x="264" y="318" class="tag" text-anchor="end">I/O</text><text x="155.0" y="309.0" text-anchor="middle" class="t">All_Off</text><line x1="155.0" y1="258" x2="155.0" y2="283" class="a" marker-end="url(#m)"/></svg><p>Clear gripper alarm. Reset on, wait for alarm off, reset off, all off. 清除夹爪报警。</p></section><section><h2>G_Close <small>夹爪 闭合</small></h2><svg viewBox="0 0 395 492" width="395" height="492" xmlns="http://www.w3.org/2000/svg"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><rect x="40" y="20" width="230" height="40" rx="20" class="b"/><text x="155.0" y="45.0" text-anchor="middle" class="t">Start</text><rect x="40" y="86" width="230" height="40" class="b"/><text x="264" y="120" class="tag" text-anchor="end">I/O</text><text x="155.0" y="111.0" text-anchor="middle" class="t">SVON_On_Pos s1</text><line x1="155.0" y1="60" x2="155.0" y2="85" class="a" marker-end="url(#m)"/><rect x="40" y="152" width="230" height="40" class="b"/><text x="264" y="186" class="tag" text-anchor="end">Wait</text><text x="155.0" y="177.0" text-anchor="middle" class="t">WaitFor200ms</text><line x1="155.0" y1="126" x2="155.0" y2="151" class="a" marker-end="url(#m)"/><rect x="40" y="218" width="230" height="40" class="b"/><text x="264" y="252" class="tag" text-anchor="end">I/O</text><text x="155.0" y="243.0" text-anchor="middle" class="t">Drive_On</text><line x1="155.0" y1="192" x2="155.0" y2="217" class="a" marker-end="url(#m)"/><polygon points="155.0,284 270,312.0 155.0,340 40,312.0" class="b"/><text x="155.0" y="317.0" text-anchor="middle" class="t">If</text><line x1="155.0" y1="258" x2="155.0" y2="283" class="a" marker-end="url(#m)"/><rect x="40" y="366" width="230" height="40" class="b"/><text x="264" y="400" class="tag" text-anchor="end">Wait</text><text x="155.0" y="391.0" text-anchor="middle" class="t">WaitForInPos</text><line x1="155.0" y1="340" x2="155.0" y2="365" class="a" marker-end="url(#m)"/><text x="161.0" y="357" class="tag">Yes</text><rect x="40" y="432" width="230" height="40" class="b"/><text x="264" y="466" class="tag" text-anchor="end">I/O</text><text x="155.0" y="457.0" text-anchor="middle" class="t">All_Off</text><line x1="155.0" y1="406" x2="155.0" y2="431" class="a" marker-end="url(#m)"/><line x1="270" y1="312.0" x2="292" y2="312.0" class="a" marker-end="url(#m)"/><text x="274" y="306.0" class="tag">No</text><rect x="295" y="292.0" width="62" height="34" class="b2"/><rect x="292" y="295.0" width="62" height="34" class="b"/><text x="323.0" y="316.0" text-anchor="middle" class="t" font-size="13">G_Reset</text><polyline points="354,312.0 368,312.0 368,40.0 270,40.0" class="a d" marker-end="url(#m)"/></svg><p>Move to position 1 (close). If not in position, G_Reset and retry. 位置不到则 G_Reset 后重来。</p><p class="warn">s1 = close 闭合</p></section><section><h2>G_Open <small>夹爪 张开</small></h2><svg viewBox="0 0 395 492" width="395" height="492" xmlns="http://www.w3.org/2000/svg"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><rect x="40" y="20" width="230" height="40" rx="20" class="b"/><text x="155.0" y="45.0" text-anchor="middle" class="t">Start</text><rect x="40" y="86" width="230" height="40" class="b"/><text x="264" y="120" class="tag" text-anchor="end">I/O</text><text x="155.0" y="111.0" text-anchor="middle" class="t">SVON_On_Pos s0</text><line x1="155.0" y1="60" x2="155.0" y2="85" class="a" marker-end="url(#m)"/><rect x="40" y="152" width="230" height="40" class="b"/><text x="264" y="186" class="tag" text-anchor="end">Wait</text><text x="155.0" y="177.0" text-anchor="middle" class="t">WaitFor200ms</text><line x1="155.0" y1="126" x2="155.0" y2="151" class="a" marker-end="url(#m)"/><rect x="40" y="218" width="230" height="40" class="b"/><text x="264" y="252" class="tag" text-anchor="end">I/O</text><text x="155.0" y="243.0" text-anchor="middle" class="t">Drive_On</text><line x1="155.0" y1="192" x2="155.0" y2="217" class="a" marker-end="url(#m)"/><polygon points="155.0,284 270,312.0 155.0,340 40,312.0" class="b"/><text x="155.0" y="317.0" text-anchor="middle" class="t">If</text><line x1="155.0" y1="258" x2="155.0" y2="283" class="a" marker-end="url(#m)"/><rect x="40" y="366" width="230" height="40" class="b"/><text x="264" y="400" class="tag" text-anchor="end">Wait</text><text x="155.0" y="391.0" text-anchor="middle" class="t">WaitForInPos</text><line x1="155.0" y1="340" x2="155.0" y2="365" class="a" marker-end="url(#m)"/><text x="161.0" y="357" class="tag">Yes</text><rect x="40" y="432" width="230" height="40" class="b"/><text x="264" y="466" class="tag" text-anchor="end">I/O</text><text x="155.0" y="457.0" text-anchor="middle" class="t">All_Off</text><line x1="155.0" y1="406" x2="155.0" y2="431" class="a" marker-end="url(#m)"/><line x1="270" y1="312.0" x2="292" y2="312.0" class="a" marker-end="url(#m)"/><text x="274" y="306.0" class="tag">No</text><rect x="295" y="292.0" width="62" height="34" class="b2"/><rect x="292" y="295.0" width="62" height="34" class="b"/><text x="323.0" y="316.0" text-anchor="middle" class="t" font-size="13">G_Reset</text><polyline points="354,312.0 368,312.0 368,40.0 270,40.0" class="a d" marker-end="url(#m)"/></svg><p>Move to position 0 (open). Same structure as G_Close with s0. 与 G_Close 相同,位置 s0。</p><p class="warn">s0 = open 张开</p></section><section><h2>G_Origin <small>夹爪 回原点</small></h2><svg viewBox="0 0 395 492" width="395" height="492" xmlns="http://www.w3.org/2000/svg"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><rect x="40" y="20" width="230" height="40" rx="20" class="b"/><text x="155.0" y="45.0" text-anchor="middle" class="t">Start</text><rect x="40" y="86" width="230" height="40" class="b"/><text x="264" y="120" class="tag" text-anchor="end">I/O</text><text x="155.0" y="111.0" text-anchor="middle" class="t">SVON_On</text><line x1="155.0" y1="60" x2="155.0" y2="85" class="a" marker-end="url(#m)"/><rect x="40" y="152" width="230" height="40" class="b"/><text x="264" y="186" class="tag" text-anchor="end">Wait</text><text x="155.0" y="177.0" text-anchor="middle" class="t">WaitFor200ms</text><line x1="155.0" y1="126" x2="155.0" y2="151" class="a" marker-end="url(#m)"/><rect x="40" y="218" width="230" height="40" class="b"/><text x="264" y="252" class="tag" text-anchor="end">I/O</text><text x="155.0" y="243.0" text-anchor="middle" class="t">Origin_On</text><line x1="155.0" y1="192" x2="155.0" y2="217" class="a" marker-end="url(#m)"/><polygon points="155.0,284 270,312.0 155.0,340 40,312.0" class="b"/><text x="155.0" y="317.0" text-anchor="middle" class="t">If</text><line x1="155.0" y1="258" x2="155.0" y2="283" class="a" marker-end="url(#m)"/><rect x="40" y="366" width="230" height="40" class="b"/><text x="264" y="400" class="tag" text-anchor="end">Wait</text><text x="155.0" y="391.0" text-anchor="middle" class="t">WaitForInPos</text><line x1="155.0" y1="340" x2="155.0" y2="365" class="a" marker-end="url(#m)"/><text x="161.0" y="357" class="tag">Yes</text><rect x="40" y="432" width="230" height="40" class="b"/><text x="264" y="466" class="tag" text-anchor="end">I/O</text><text x="155.0" y="457.0" text-anchor="middle" class="t">All_Off</text><line x1="155.0" y1="406" x2="155.0" y2="431" class="a" marker-end="url(#m)"/><line x1="270" y1="312.0" x2="292" y2="312.0" class="a" marker-end="url(#m)"/><text x="274" y="306.0" class="tag">No</text><rect x="295" y="292.0" width="62" height="34" class="b2"/><rect x="292" y="295.0" width="62" height="34" class="b"/><text x="323.0" y="316.0" text-anchor="middle" class="t" font-size="13">G_Reset</text><polyline points="354,312.0 368,312.0 368,40.0 270,40.0" class="a d" marker-end="url(#m)"/></svg><p>Servo on, then return to origin. If not in position, G_Reset and retry. 回原点,不到位则 G_Reset 重来。</p></section></div></section><!--flow-end-->
+    <a class="fab" href="#system" aria-label="Back to top">&uarr; Top<span class="zh-i">顶部</span></a>
+  </div>
+</body>
+</html>

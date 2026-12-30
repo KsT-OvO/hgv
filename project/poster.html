@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HG-V Poster</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html { scroll-behavior: smooth; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --color-paper: #f5f5f5; --color-ink: #2d3142; --color-muted: #4f5d75; --color-accent: #bf4520;
+    --font-sans: 'Geist', system-ui, sans-serif;
+    --font-serif: 'Instrument Serif', 'Noto Serif', serif;
+    --font-mono: 'Geist Mono', ui-monospace, monospace;
+  }
+  body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; justify-content: center; padding: 3rem 2rem; }
+  .frame { max-width: 1280px; width: 100%; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1.25rem; }
+  .tabs a { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); text-decoration: none; padding-bottom: 0.25rem; border-bottom: 1px solid transparent; }
+  .tabs a:hover, .tabs a:focus-visible, .tabs a.on { color: var(--color-accent); border-bottom-color: var(--color-accent); }
+  .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent); margin-bottom: 0.6rem; }
+  h1 { font-family: var(--font-serif); font-weight: 400; font-size: 2.4rem; letter-spacing: -0.015em; line-height: 1.1; margin-bottom: 0.6rem; }
+  .zh-i { font-weight: 400; font-size: 0.85em; color: var(--color-muted); margin-left: 0.4em; letter-spacing: 0; text-transform: none; font-family: 'Noto Sans SC', 'Microsoft YaHei', var(--font-sans); }
+  .zh-sub { font-family: 'Noto Sans SC', 'Microsoft YaHei', var(--font-sans); font-size: 0.95rem; color: var(--color-muted); margin-bottom: 1.25rem; }
+  .hint { font-size: 0.82rem; color: var(--color-muted); max-width: 90ch; margin: 0.4rem 0 0.9rem; line-height: 1.5; }
+  .bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.8rem 0; }
+  .btn { font: 500 0.66rem var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; padding: 0.45rem 0.75rem; border: 1px solid var(--color-ink); background: #fff; color: var(--color-ink); text-decoration: none; cursor: pointer; }
+  .btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2rem; align-items: start; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .view { background: #e9e7e1; padding: 1rem; overflow: hidden; }
+  .view .sheet { transform-origin: top left; width: 594mm; height: 841mm; border: 0; background: #fff; box-shadow: 0 1px 8px rgba(45,49,66,0.25); display: block; }
+  .view .box { overflow: hidden; }
+  .side h2 { font-family: var(--font-serif); font-weight: 400; font-size: 1.25rem; margin: 0 0 0.4rem; }
+  .side ul { margin: 0 0 1.2rem 1.1rem; font-size: 0.82rem; color: var(--color-ink); line-height: 1.5; }
+  .side li { margin-bottom: 0.35rem; }
+  .side .warn { border-left: 3px solid var(--color-accent); padding: 0.4rem 0.7rem; background: #fff; font-size: 0.82rem; margin-bottom: 1.2rem; line-height: 1.5; }
+</style><style>.ph{position:relative;max-width:1000px;margin:0 auto}.ph img{display:block;width:100%;height:auto}.ph a{position:absolute;left:48.9%;top:91.6%;width:7.2%;height:5.2%}</style></head>
+<body><div class="frame"><nav class="tabs" aria-label="Pages"><a href="system.html">1 · System<span class="zh-i">系统</span></a><a href="index.html">2 · Test data<span class="zh-i">测试数据</span></a><a href="poster.html">3 · Poster<span class="zh-i">海报</span></a></nav>
+<p class="eyebrow">Poster 海报 · A1 portrait</p><h1>Project poster</h1>
+<div class="view"><div class="ph"><img src="poster.png" alt="Poster of the HG-V hybrid gripper vacuum end effector"><a href="../" aria-label="QR code: open the videos page" title="Open the videos"></a></div></div>
+</div></body></html>
